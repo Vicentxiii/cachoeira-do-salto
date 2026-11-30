@@ -356,9 +356,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   .conheca { padding-top: 72px; padding-bottom: 80px; }
   .conheca-intro { font-size: 15px; }
   .conheca-player { margin-top: 28px; border-radius: 14px; }
-  .conheca-play { inset: 0; width: auto; height: auto; padding: 11px 16px; flex-direction: row; gap: 8px; border: 1px solid rgba(244,235,221,.48); border-radius: 999px; background: rgba(20,17,13,.4); color: var(--cream); font-size: 10px; letter-spacing: .08em; box-shadow: 0 6px 24px rgba(0,0,0,.24); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .conheca-play { inset: auto; top: 50%; left: 50%; width: max-content; max-width: calc(100% - 24px); height: auto; padding: 10px 14px; flex-direction: row; gap: 8px; border: 1px solid rgba(244,235,221,.48); border-radius: 999px; background: rgba(20,17,13,.4); color: var(--cream); font-size: 10px; letter-spacing: .08em; box-shadow: 0 6px 24px rgba(0,0,0,.24); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); transform: translate(-50%, -50%); }
   .conheca-play svg { width: 22px; height: 22px; }
-  .conheca-play:hover { background: rgba(20,17,13,.58); }
+  .conheca-play:hover { background: rgba(20,17,13,.58); transform: translate(-50%, -50%) scale(1.04); }
   .calc { padding: 28px; }
   .nav-actions { gap: 14px; }
   .practical, .group-form { padding: 26px 22px; }
