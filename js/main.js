@@ -315,18 +315,36 @@
     // Nada de download no caminho crítico: só o card visível recebe o src.
     if (!reduzido && !economiaVideo && window.IntersectionObserver) {
       var obs = new IntersectionObserver(function (entradas) {
-        entradas.forEach(function (entrada) {
-          var v = entrada.target;
-          if (entrada.isIntersecting) {
-            if (!v.getAttribute('src')) v.src = v.getAttribute('data-src');
-            // No desktop só o primeiro toca; os demais entram no hover.
-            var outroTocando = clips.some(function (o) { return o !== v && !o.paused; });
-            if (!ehDesktop() || (v === clips[0] && !outroTocando)) tocar(v);
-          } else {
-            v.pause();
+        if (!ehDesktop()) {
+          var maisVisivel = null;
+          var maiorVisibilidade = 0;
+          clips.forEach(function (v) {
+            var r = v.parentNode.getBoundingClientRect();
+            var visivelX = Math.max(0, Math.min(r.right, window.innerWidth) - Math.max(r.left, 0));
+            var visivelY = Math.max(0, Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0));
+            var visibilidade = visivelX * visivelY / (r.width * r.height || 1);
+            if (visibilidade > maiorVisibilidade) {
+              maiorVisibilidade = visibilidade;
+              maisVisivel = v;
+            }
+          });
+          clips.forEach(function (v) { v.pause(); });
+          if (maisVisivel && maiorVisibilidade >= 0.5) {
+            if (!maisVisivel.getAttribute('src')) maisVisivel.src = maisVisivel.getAttribute('data-src');
+            tocar(maisVisivel);
           }
-        });
-      }, { threshold: 0.5 });
+        } else {
+          entradas.forEach(function (entrada) {
+            var v = entrada.target;
+            if (entrada.isIntersecting) {
+              if (!v.getAttribute('src')) v.src = v.getAttribute('data-src');
+              if (v === clips[0]) tocar(v);
+            } else {
+              v.pause();
+            }
+          });
+        }
+      }, { threshold: [0.25, 0.5, 0.75] });
       clips.forEach(function (v) { obs.observe(v); });
 
       // Evita cinco decodificadores H.264 ligados ao mesmo tempo no desktop.
@@ -506,6 +524,8 @@
   var formGrupo = document.getElementById('form-grupo');
   if (formGrupo) {
     var campoData = document.getElementById('g-data');
+    var campoDataCalendario = document.getElementById('g-data-calendario');
+    var botaoDataCalendario = document.getElementById('g-data-picker');
     var status = document.getElementById('form-status');
 
     function hojeEmSP() {
@@ -517,13 +537,51 @@
       return p.year + '-' + p.month + '-' + p.day;
     }
 
-    function dataParaBR(valor) {
-      var p = valor.split('-');
-      return p[2] + '/' + p[1] + '/' + p[0];
+    function formatarDataVisita() {
+      var valor = campoData.value;
+      var posicaoOriginal = campoData.selectionStart === null ? valor.length : campoData.selectionStart;
+      var digitosAntes = valor.slice(0, posicaoOriginal).replace(/\D/g, '').length;
+      var digitos = valor.replace(/\D/g, '').slice(0, 8);
+      var formatado = digitos.slice(0, 2);
+      if (digitos.length >= 2) formatado += '/';
+      if (digitos.length > 2) formatado += digitos.slice(2, 4);
+      if (digitos.length >= 4) formatado += '/';
+      if (digitos.length > 4) formatado += digitos.slice(4);
+      campoData.value = formatado;
+
+      var novaPosicao = Math.min(digitosAntes, digitos.length);
+      if (digitosAntes >= 2 && digitos.length >= 2) novaPosicao++;
+      if (digitosAntes >= 4 && digitos.length >= 4) novaPosicao++;
+      campoData.setSelectionRange(novaPosicao, novaPosicao);
     }
 
-    campoData.min = hojeEmSP();
+    function dataBRParaISO(valor) {
+      var partes = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(valor);
+      if (!partes) return '';
+      var dia = parseInt(partes[1], 10);
+      var mes = parseInt(partes[2], 10);
+      var ano = parseInt(partes[3], 10);
+      var data = new Date(Date.UTC(ano, mes - 1, dia));
+      if (data.getUTCFullYear() !== ano || data.getUTCMonth() !== mes - 1 || data.getUTCDate() !== dia) return '';
+      return partes[3] + '-' + partes[2] + '-' + partes[1];
+    }
+
+    function atualizarDataBR() {
+      var partes = campoDataCalendario.value.split('-');
+      campoData.value = partes.length === 3 ? partes[2] + '/' + partes[1] + '/' + partes[0] : '';
+      campoData.setCustomValidity('');
+      status.textContent = '';
+    }
+
+    campoDataCalendario.min = hojeEmSP();
+    botaoDataCalendario.addEventListener('click', function () {
+      campoDataCalendario.value = dataBRParaISO(campoData.value) || hojeEmSP();
+      if (typeof campoDataCalendario.showPicker === 'function') campoDataCalendario.showPicker();
+      else campoDataCalendario.click();
+    });
+    campoDataCalendario.addEventListener('change', atualizarDataBR);
     campoData.addEventListener('input', function () {
+      formatarDataVisita();
       campoData.setCustomValidity('');
       status.textContent = '';
     });
@@ -531,6 +589,15 @@
     formGrupo.addEventListener('submit', function (event) {
       event.preventDefault();
       status.textContent = '';
+
+      var dataISO = campoData.value ? dataBRParaISO(campoData.value) : '';
+      if (campoData.value && !dataISO) {
+        campoData.setCustomValidity('Informe uma data válida no formato DD/MM/AAAA.');
+        campoData.reportValidity();
+        status.textContent = 'Confira a data da visita no formato DD/MM/AAAA.';
+        campoData.focus();
+        return;
+      }
 
       if (!formGrupo.checkValidity()) {
         status.textContent = 'Confira os campos destacados antes de continuar.';
@@ -541,7 +608,7 @@
       }
 
       var hoje = hojeEmSP();
-      if (campoData.value < hoje) {
+      if (dataISO < hoje) {
         campoData.setCustomValidity('A data não pode ser no passado.');
         campoData.reportValidity();
         status.textContent = 'Escolha uma data de hoje em diante.';
@@ -552,7 +619,7 @@
 
       var nome = document.getElementById('g-nome').value.trim();
       var pessoasGrupo = document.getElementById('g-pessoas').value.trim();
-      var data = dataParaBR(campoData.value);
+      var data = campoData.value;
       var horario = document.getElementById('g-horario').value.trim();
       var obs = document.getElementById('g-obs').value.trim();
 
