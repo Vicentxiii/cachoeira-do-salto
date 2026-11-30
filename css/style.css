@@ -40,7 +40,16 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 
 /* Hero */
 .hero { position: relative; min-height: 800px; background: radial-gradient(ellipse at 30% 110%, #3a1d0e 0%, #1d1510 45%, #11160f 100%); overflow: hidden; }
-.hero-photo { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20,17,13,.88), rgba(20,17,13,.35)), url('../images/otimizadas/hero.webp') center / cover no-repeat; opacity: .9; }
+.hero-photo { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20,17,13,.88), rgba(20,17,13,.35)), url('../images/otimizadas/hero.webp') center / cover no-repeat; opacity: .9; transition: opacity 1.1s ease; }
+/* Vídeo fica invisível até o JS confirmar que está tocando (evita trocar o LCP e evita flash). */
+.hero-video-wrap { position: absolute; inset: 0; opacity: 0; transition: opacity 1.1s ease; pointer-events: none; }
+.hero-video-wrap.is-playing { opacity: 1; }
+/* Quando o vídeo assume, a foto some 100% (sem efeito fantasma). O LCP já foi registrado. */
+.hero.has-video .hero-photo { opacity: 0; }
+.hero-video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hero-video-wrap::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20,17,13,.82), rgba(20,17,13,.28)); }
+/* Com vídeo real, suaviza a cachoeira desenhada em CSS para não duplicar o efeito. */
+.hero.has-video .fall { opacity: .35; }
 .fall { position: absolute; top: 0; right: 0; width: 46%; height: 100%; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 28%, #000 85%, transparent), linear-gradient(180deg, transparent 0%, #000 14%, #000 72%, transparent 100%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 28%, #000 85%, transparent), linear-gradient(180deg, transparent 0%, #000 14%, #000 72%, transparent 100%); mask-composite: intersect; }
 .fall-streaks { position: absolute; inset: -6% 0; transform: skewX(-2deg); }
 .fall-back { background: repeating-linear-gradient(90deg, rgba(157,214,206,0) 0 9px, rgba(157,214,206,.08) 9px 15px, rgba(157,214,206,0) 15px 27px, rgba(224,246,242,.13) 27px 30px, rgba(157,214,206,0) 30px 47px); filter: blur(3px); opacity: .7; animation: fall-drift 7s ease-in-out infinite alternate; }
@@ -147,6 +156,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .tips { flex: 1 1 400px; display: flex; flex-direction: column; gap: 20px; }
 .tip { background: var(--paper); border: 1px solid rgba(20,17,13,.12); border-radius: 24px; padding: 30px 32px; }
 .tip-green { background: var(--moss); color: var(--cream); border-color: transparent; }
+.tip-domingo { background: var(--ember); color: #1a0f08; border-color: transparent; }
+.tip-domingo p { color: #3a230f; }
 .tip-title { font-size: 22px; font-weight: 500; }
 .tip p { margin: 10px 0 0; font-size: 15.5px; line-height: 1.55; color: #3d352c; }
 .tip-green p { color: #dfe8de; }
@@ -178,22 +189,67 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 /* Cardápio */
 .dishes { margin-top: 52px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; }
 .dish { background: var(--ink); border: 1px solid rgba(244,235,221,.12); border-radius: 24px; overflow: hidden; }
-.dish-img { height: 190px; display: flex; align-items: flex-end; padding: 18px 24px; background: linear-gradient(135deg, #3a1d0e, #6a2f12 55%, #2f4a3a); background-size: cover; background-position: center; }
+.dish-img { position: relative; height: 190px; display: flex; align-items: flex-end; padding: 18px 24px; background: linear-gradient(135deg, #3a1d0e, #6a2f12 55%, #2f4a3a); background-size: cover; background-position: center; }
 .dish:nth-child(1) .dish-img { background-image: linear-gradient(0deg, rgba(20,17,13,.55), rgba(20,17,13,0) 60%), url('../images/otimizadas/feijoada.webp'), linear-gradient(135deg, #3a1d0e, #6a2f12 55%, #2f4a3a); }
 .dish:nth-child(2) .dish-img { background-image: linear-gradient(0deg, rgba(20,17,13,.55), rgba(20,17,13,0) 60%), url('../images/otimizadas/galinha-caipira.webp'), linear-gradient(135deg, #3a1d0e, #6a2f12 55%, #2f4a3a); }
 .dish:nth-child(3) .dish-img { background-image: linear-gradient(0deg, rgba(20,17,13,.55), rgba(20,17,13,0) 60%), url('../images/otimizadas/salada-armazem.webp'), linear-gradient(135deg, #3a1d0e, #6a2f12 55%, #2f4a3a); }
 .dish:nth-child(4) .dish-img { background-image: linear-gradient(0deg, rgba(20,17,13,.55), rgba(20,17,13,0) 60%), url('../images/otimizadas/espetinhos.webp'), linear-gradient(135deg, #3a1d0e, #6a2f12 55%, #2f4a3a); }
 .dish:nth-child(5) .dish-img { background-image: linear-gradient(0deg, rgba(20,17,13,.55), rgba(20,17,13,0) 60%), url('../images/otimizadas/sobremesa.webp'), linear-gradient(135deg, #3a1d0e, #6a2f12 55%, #2f4a3a); }
 .dish:nth-child(6) .dish-img { background-image: linear-gradient(0deg, rgba(20,17,13,.55), rgba(20,17,13,0) 60%), url('../images/otimizadas/cerveja.webp'), linear-gradient(135deg, #3a1d0e, #6a2f12 55%, #2f4a3a); }
+.dish:nth-child(7) .dish-img { background-image: linear-gradient(0deg, rgba(20,17,13,.65), rgba(20,17,13,.1) 70%), url('../images/otimizadas/carrossel-leitao.webp'), linear-gradient(135deg, #3a1d0e, #6a2f12 55%, #2f4a3a); }
+.dish-domingo { border-color: rgba(226,102,42,.55); }
+.dish-domingo-badge { position: absolute; top: 16px; right: 16px; padding: 6px 12px; border-radius: 999px; background: var(--ember); color: #1a0f08; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
 .dish-n { font-size: 54px; line-height: 1; font-weight: 400; color: rgba(244,235,221,.7); }
 .dish-body { padding: 24px 26px 28px; }
 .dish-body h3 { margin: 0; font-size: 24px; font-weight: 500; }
 .dish-body p { margin: 8px 0 0; font-size: 14.5px; line-height: 1.5; color: #cbbfae; }
+
+/* Vídeos em carrossel (clipes verticais do salão) */
+.video-carousel { margin-top: 64px; padding-top: 44px; border-top: 1px solid rgba(244,235,221,.16); }
+.video-carousel-head .kicker { margin-bottom: 6px; }
+.video-carousel-title { margin: 0; font-size: clamp(26px, 3.2vw, 38px); font-weight: 500; }
+.video-track-wrap { position: relative; }
+.video-track { display: flex; gap: 18px; margin-top: 28px; padding: 4px 4px 18px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+/* Seta flutuante que convida ao deslize no celular. */
+.video-swipe-hint { display: none; }
+.video-track:focus-visible { outline: 2px solid #ffd8b0; outline-offset: 3px; border-radius: 12px; }
+.video-card { flex: 0 0 min(290px, 78vw); scroll-snap-align: start; background: var(--ink); border: 1px solid rgba(244,235,221,.12); border-radius: 22px; overflow: hidden; }
+.video-card video { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; background: #11160f; }
+.video-card-body { padding: 20px 22px 24px; }
+.video-card-body h4 { margin: 0; font-size: 21px; font-weight: 500; }
+.video-card-body p { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: #cbbfae; }
+.video-controls { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+.video-controls .carousel-btn { border-color: rgba(244,235,221,.35); color: var(--cream); }
+.video-controls .carousel-btn:hover { background: var(--cream); color: var(--ink); }
+.video-controls .carousel-btn:focus-visible { outline-color: #ffd8b0; }
+.video-reserve { margin-top: 26px; padding: 24px 28px; border-radius: 20px; background: rgba(244,235,221,.06); border: 1px solid rgba(244,235,221,.14); display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.video-reserve p { margin: 0; font-size: 15px; color: #e3d6c4; }
+.video-reserve .btn { min-height: 44px; }
+/* No desktop os cinco clipes cabem na mesma fileira, sem rolagem lateral. */
+@media (min-width: 1024px) {
+  .video-track { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; padding: 4px 0; overflow: visible; scroll-snap-type: none; }
+  .video-card { width: 100%; }
+  .video-card-body { padding: 16px 16px 20px; }
+  .video-card-body h4 { font-size: 18px; }
+  .video-card-body p { font-size: 13px; line-height: 1.45; }
+  .video-controls { display: none; }
+}
 .emporio { margin-top: 36px; padding: 28px 32px; border: 1px dashed rgba(244,235,221,.35); border-radius: 20px; }
 .emporio-title { font-size: 22px; font-weight: 500; }
 .emporio p { margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: #cbbfae; }
 .emporio-list { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 0; padding: 0; }
 .emporio-list li { padding: 9px 16px; border: 1px solid rgba(244,235,221,.2); border-radius: 999px; background: rgba(244,235,221,.05); font-size: 14px; color: #e3d6c4; }
+
+/* Vídeo completo: clique para assistir (nada é baixado antes disso) */
+.conheca { padding-top: 90px; padding-bottom: 110px; }
+.conheca-intro { max-width: 620px; margin: 18px 0 0; font-size: 16px; line-height: 1.6; color: #cbbfae; }
+.conheca-player { position: relative; max-width: 960px; margin: 38px auto 0; aspect-ratio: 16 / 9; border-radius: 20px; overflow: hidden; background: #000; border: 1px solid rgba(244,235,221,.12); }
+.conheca-player video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.conheca-play { position: absolute; inset: 0; margin: auto; width: 112px; height: 112px; border-radius: 50%; border: 0; background: var(--ember); color: #1a0f08; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font: inherit; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; cursor: pointer; box-shadow: 0 10px 40px rgba(0,0,0,.45); transition: transform .2s ease, background .2s ease, opacity .3s ease; }
+.conheca-play:hover { transform: scale(1.06); background: #f07a3e; }
+.conheca-play:focus-visible { outline: 3px solid #ffd8b0; outline-offset: 4px; }
+.conheca-player.is-playing .conheca-play { opacity: 0; visibility: hidden; pointer-events: none; }
+.conheca-note { margin: 18px 0 0; text-align: center; font-size: 13px; color: #8d8174; }
 
 /* Avaliações */
 .reviews { display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start; }
@@ -271,9 +327,19 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 @media (max-width: 800px) {
   .nav-links { display: none; }
   .fall { opacity: .45; }
+  /* No celular o JS troca o src pelo corte vertical (hero-video-mobile.mp4). */
+  .hero-video { object-position: center 35%; }
   .section { padding: 80px 20px; }
   .hero-inner { padding: 80px 20px 170px; }
   .nav { padding: 24px 20px 0; gap: 16px; }
+  .video-carousel { margin-top: 48px; padding-top: 34px; }
+  .video-reserve { padding: 22px; }
+  .conheca { padding-top: 72px; padding-bottom: 80px; }
+  .conheca-intro { font-size: 15px; }
+  .conheca-player { margin-top: 28px; border-radius: 14px; }
+  .conheca-play { width: 92px; height: 92px; font-size: 10px; }
+  .video-swipe-hint { display: flex; align-items: center; gap: 6px; position: absolute; right: 6px; top: 43%; transform: translateY(-50%); padding: 8px 11px; border-radius: 999px; background: rgba(20,17,13,.82); border: 1px solid rgba(244,235,221,.28); color: var(--cream); font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; pointer-events: none; animation: swipe-nudge 1.9s ease-in-out infinite; }
+  @keyframes swipe-nudge { 0%, 100% { transform: translate(0, -50%); } 50% { transform: translate(6px, -50%); } }
   .calc { padding: 28px; }
   .nav-actions { gap: 14px; }
   .practical, .group-form { padding: 26px 22px; }
@@ -286,6 +352,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   .footer-credit { font-size: 8px; letter-spacing: .02em; line-height: 1.7; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .hero-video-wrap { display: none; }
+  .hero-photo { opacity: 1; }
+  .video-swipe-hint { animation: none; }
   .ember, .fall-back, .fall-front, .fall-flow, .fall-foam, .mist { animation: none; }
   html { scroll-behavior: auto; }
   .card-lift, .btn { transition: none; }

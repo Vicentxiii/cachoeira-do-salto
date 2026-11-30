@@ -14,8 +14,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
-<link href="https://api.mapbox.com/mapbox-gl-js/v3.36.0/mapbox-gl.css" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<!-- LCP da Hero: busca a imagem antes do CSS/JS terminarem, com prioridade alta. -->
+<link rel="preload" as="image" href="images/otimizadas/hero.webp" fetchpriority="high">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -52,6 +53,10 @@
 <!-- HERO -->
 <header id="inicio" class="hero">
   <div class="hero-photo" aria-hidden="true"></div>
+  <!-- O src do vídeo é definido pelo JS só depois do load + idle; até lá, o poster (hero.webp) é o LCP. -->
+  <div class="hero-video-wrap" aria-hidden="true">
+    <video id="hero-video" class="hero-video" muted loop playsinline preload="none" poster="images/otimizadas/hero.webp"></video>
+  </div>
   <div class="fall" aria-hidden="true">
     <div class="fall-streaks fall-back"></div>
     <div class="fall-streaks fall-front"></div>
@@ -108,6 +113,128 @@
 
 <main>
 
+<!-- CARDÁPIO -->
+<section id="cardapio" class="section section-green">
+  <div class="glow" aria-hidden="true"></div>
+  <div class="cardapio-photo" aria-hidden="true"></div>
+  <div class="cardapio-fade" aria-hidden="true"></div>
+  <div class="wrap rel">
+    <div class="kicker">O que sai do fogão</div>
+    <h2 class="serif h2">Comida mineira de verdade, servida quentinha.</h2>
+    <p class="lead-muted">Self-service à vontade, com sobremesa e cerveja gelada disponíveis à parte. Estes são os pratos que mais aparecem entre os destaques e nas avaliações.</p>
+
+    <div class="dishes">
+      <article class="dish card-lift">
+        <div class="dish-img"><span class="serif dish-n">01</span></div>
+        <div class="dish-body"><h3 class="serif">Feijoada</h3><p>Destaque do cardápio no Google.</p></div>
+      </article>
+      <article class="dish card-lift">
+        <div class="dish-img"><span class="serif dish-n">02</span></div>
+        <div class="dish-body"><h3 class="serif">Galinha caipira com couve</h3><p>Destaque do cardápio no Google.</p></div>
+      </article>
+      <article class="dish card-lift">
+        <div class="dish-img"><span class="serif dish-n">03</span></div>
+        <div class="dish-body"><h3 class="serif">Salada Armazém</h3><p>Destaque do cardápio no Google.</p></div>
+      </article>
+      <article class="dish card-lift">
+        <div class="dish-img"><span class="serif dish-n">04</span></div>
+        <div class="dish-body"><h3 class="serif">Espetinhos</h3><p>Elogiados por quem já foi.</p></div>
+      </article>
+      <article class="dish card-lift">
+        <div class="dish-img"><span class="serif dish-n">05</span></div>
+        <div class="dish-body"><h3 class="serif">Sobremesa</h3><p>Para fechar a refeição, como citam as avaliações.</p></div>
+      </article>
+      <article class="dish card-lift">
+        <div class="dish-img"><span class="serif dish-n">06</span></div>
+        <div class="dish-body"><h3 class="serif">Cerveja gelada</h3><p>Para acompanhar o almoço.</p></div>
+      </article>
+      <article class="dish dish-domingo card-lift">
+        <div class="dish-img"><span class="serif dish-n">08</span><span class="dish-domingo-badge">Só aos domingos</span></div>
+        <div class="dish-body"><h3 class="serif">Leitão assado</h3><p><strong>Somente aos domingos.</strong> Sai do forno para o almoço de domingo — chegue cedo para provar.</p></div>
+      </article>
+    </div>
+
+    <!-- Vídeos do salão: sleeve com os clipes que você filmou (carregamento sob demanda) -->
+    <div class="video-carousel">
+      <div class="video-carousel-head">
+        <div class="kicker">De perto</div>
+        <h3 class="serif video-carousel-title">Veja o que chega na sua mesa.</h3>
+      </div>
+
+      <div class="video-track-wrap">
+        <div class="video-track" id="video-track" tabindex="0" aria-label="Vídeos do buffet e do salão">
+          <article class="video-card">
+            <video muted loop playsinline preload="none" poster="images/otimizadas/carrossel-carnes.webp" data-src="images/otimizadas/carrossel-carnes.mp4" aria-label="Carnes variadas no buffet"></video>
+            <div class="video-card-body">
+              <h4 class="serif">Carnes variadas</h4>
+              <p>Na brasa, no ponto que você gosta. Reserve antes que a primeira leva acabe.</p>
+            </div>
+          </article>
+          <article class="video-card">
+            <video muted loop playsinline preload="none" poster="images/otimizadas/carrossel-completo.webp" data-src="images/otimizadas/carrossel-completo.mp4" aria-label="Buffet completo"></video>
+            <div class="video-card-body">
+              <h4 class="serif">Buffet completo</h4>
+              <p>Feijoada, galinha, salada e sobremesa na mesma mesa. Vem com fome.</p>
+            </div>
+          </article>
+          <article class="video-card">
+            <video muted loop playsinline preload="none" poster="images/otimizadas/carrossel-leitao.webp" data-src="images/otimizadas/carrossel-leitao.mp4" aria-label="Leitão assado"></video>
+            <div class="video-card-body">
+              <h4 class="serif">Leitão assado</h4>
+              <p>Casca crocante, carne macia: o tipo de prato que vale a viagem.</p>
+            </div>
+          </article>
+          <article class="video-card">
+            <video muted loop playsinline preload="none" poster="images/otimizadas/carrossel-sobremesas.webp" data-src="images/otimizadas/carrossel-sobremesas.mp4" aria-label="Sobremesas do buffet"></video>
+            <div class="video-card-body">
+              <h4 class="serif">Sobremesas</h4>
+              <p>O doce que fecha a refeição. Guarde um espaço para ele.</p>
+            </div>
+          </article>
+          <article class="video-card">
+            <video muted loop playsinline preload="none" poster="images/otimizadas/carrossel-espaco.webp" data-src="images/otimizadas/carrossel-espaco.mp4" aria-label="Espaço com mesas para a família"></video>
+            <div class="video-card-body">
+              <h4 class="serif">Espaço para a família</h4>
+              <p>Mesa larga, sombra e tempo de sobra. Combine de vir com todo mundo.</p>
+            </div>
+          </article>
+        </div>
+        <div class="video-swipe-hint" aria-hidden="true"><span>Deslize</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      </div>
+
+      <div class="video-controls">
+        <button type="button" class="carousel-btn" data-video-scroll="-1" aria-label="Vídeo anterior">←</button>
+        <button type="button" class="carousel-btn" data-video-scroll="1" aria-label="Próximo vídeo">→</button>
+      </div>
+
+      <div class="video-reserve">
+        <p>Gostou do que viu? A mesa é sua — reserve antes que o almoço comece.</p>
+        <a class="btn btn-ember" href="#grupo">Reservar minha mesa</a>
+      </div>
+    </div>
+
+    <!-- Prato do dia: preenchido por js/main.js a partir de PRATOS_DO_DIA -->
+    <div class="daily" id="prato-dia" hidden>
+      <div class="kicker">Cardápio de hoje</div>
+      <div class="serif daily-title">Hoje no fogão</div>
+      <div class="daily-list" id="prato-dia-lista"></div>
+    </div>
+
+    <div class="emporio">
+      <div class="serif emporio-title">O Empório</div>
+      <p>Uma parada gostosa antes ou depois do almoço. No empório você encontra:</p>
+      <ul class="emporio-list">
+        <li>Mel</li>
+        <li>Doces</li>
+        <li>Sorvetes</li>
+        <li>Salgadinhos</li>
+        <li>Sorvete de máquina</li>
+        <li>Máquina de pegar brinquedos</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
 <!-- PLANEJE -->
 <section id="planeje" class="section section-cream">
   <div class="wrap">
@@ -149,6 +276,10 @@
       </div>
 
       <div class="tips">
+        <div class="tip tip-domingo card-lift">
+          <div class="serif tip-title">Domingo tem leitão assado</div>
+          <p>O leitão assado é servido <strong>somente aos domingos</strong>, no almoço. Se esse for o seu dia, chegue cedo para provar.</p>
+        </div>
         <div class="tip tip-green card-lift">
           <div class="serif tip-title">Combine com a cachoeira</div>
           <p>O restaurante fica perto do Parque Municipal Cachoeira do Salto (★ 4,8 · 5.813 avaliações no Google). Passeio de manhã, almoço no fogão a lenha.</p>
@@ -196,6 +327,24 @@
   </div>
 </section>
 
+<!-- CONHEÇA O ESPAÇO -->
+<section id="conheca" class="section section-dark conheca">
+  <div class="wrap">
+    <div class="kicker">Conheça nosso espaço</div>
+    <h2 class="serif h2">Conheça nosso espaço em detalhes.</h2>
+    <p class="conheca-intro">Dê o play e venha ver de perto como é o almoço por aqui — o fogão a lenha, o salão e o caminho até a Cachoeira do Salto.</p>
+
+    <div class="conheca-player" id="conheca-player">
+      <video id="conheca-video" playsinline preload="none" poster="images/otimizadas/conheca-video.webp" data-src="images/otimizadas/conheca-video.mp4" aria-label="Vídeo completo do Restaurante e Empório Cachoeira do Salto"></video>
+      <button type="button" class="conheca-play" id="conheca-play" aria-label="Assistir ao vídeo do restaurante">
+        <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.8l10.2-6.8a1 1 0 0 0 0-1.6L9.6 4.4A1 1 0 0 0 8 5.2z"/></svg>
+        <span>Assistir ao vídeo</span>
+      </button>
+    </div>
+    <p class="conheca-note">São só 31 segundos. Depois, é só escolher a mesa e vir almoçar.</p>
+  </div>
+</section>
+
 <!-- RESERVA PARA GRUPO -->
 <section id="grupo" class="section section-group">
   <div class="wrap">
@@ -237,65 +386,6 @@
       </div>
       <p class="form-note">Nada é enviado automaticamente: a mensagem abre no seu WhatsApp para você revisar antes de enviar.</p>
     </form>
-  </div>
-</section>
-
-<!-- CARDÁPIO -->
-<section id="cardapio" class="section section-green">
-  <div class="glow" aria-hidden="true"></div>
-  <div class="cardapio-photo" aria-hidden="true"></div>
-  <div class="cardapio-fade" aria-hidden="true"></div>
-  <div class="wrap rel">
-    <div class="kicker">O que sai do fogão</div>
-    <h2 class="serif h2">Comida mineira de verdade, servida quentinha.</h2>
-    <p class="lead-muted">Self-service à vontade, com sobremesa e cerveja gelada disponíveis à parte. Estes são os pratos que mais aparecem entre os destaques e nas avaliações.</p>
-
-    <div class="dishes">
-      <article class="dish card-lift">
-        <div class="dish-img"><span class="serif dish-n">01</span></div>
-        <div class="dish-body"><h3 class="serif">Feijoada</h3><p>Destaque do cardápio no Google.</p></div>
-      </article>
-      <article class="dish card-lift">
-        <div class="dish-img"><span class="serif dish-n">02</span></div>
-        <div class="dish-body"><h3 class="serif">Galinha caipira com couve</h3><p>Destaque do cardápio no Google.</p></div>
-      </article>
-      <article class="dish card-lift">
-        <div class="dish-img"><span class="serif dish-n">03</span></div>
-        <div class="dish-body"><h3 class="serif">Salada Armazém</h3><p>Destaque do cardápio no Google.</p></div>
-      </article>
-      <article class="dish card-lift">
-        <div class="dish-img"><span class="serif dish-n">04</span></div>
-        <div class="dish-body"><h3 class="serif">Espetinhos</h3><p>Elogiados por quem já foi.</p></div>
-      </article>
-      <article class="dish card-lift">
-        <div class="dish-img"><span class="serif dish-n">05</span></div>
-        <div class="dish-body"><h3 class="serif">Sobremesa</h3><p>Para fechar a refeição, como citam as avaliações.</p></div>
-      </article>
-      <article class="dish card-lift">
-        <div class="dish-img"><span class="serif dish-n">06</span></div>
-        <div class="dish-body"><h3 class="serif">Cerveja gelada</h3><p>Para acompanhar o almoço.</p></div>
-      </article>
-    </div>
-
-    <!-- Prato do dia: preenchido por js/main.js a partir de PRATOS_DO_DIA -->
-    <div class="daily" id="prato-dia" hidden>
-      <div class="kicker">Cardápio de hoje</div>
-      <div class="serif daily-title">Hoje no fogão</div>
-      <div class="daily-list" id="prato-dia-lista"></div>
-    </div>
-
-    <div class="emporio">
-      <div class="serif emporio-title">O Empório</div>
-      <p>Uma parada gostosa antes ou depois do almoço. No empório você encontra:</p>
-      <ul class="emporio-list">
-        <li>Mel</li>
-        <li>Doces</li>
-        <li>Sorvetes</li>
-        <li>Salgadinhos</li>
-        <li>Sorvete de máquina</li>
-        <li>Máquina de pegar brinquedos</li>
-      </ul>
-    </div>
   </div>
 </section>
 
@@ -451,6 +541,10 @@
         <p>O self-service é à vontade: R$ 40 por adulto de segunda a sexta e R$ 50 aos sábados, domingos e feriados. Crianças de 5 a 12 anos pagam metade. O almoço é servido das 11h às 15h em dias de semana e das 11h às 17h nos fins de semana e feriados.</p>
       </details>
       <details class="faq-item">
+        <summary>Tem leitão assado?</summary>
+        <p>Sim. O leitão assado é servido <strong>somente aos domingos</strong>, no almoço. Se vier para provar, recomendamos chegar cedo.</p>
+      </details>
+      <details class="faq-item">
         <summary>O estacionamento é gratuito?</summary>
         <p>Sim, o estacionamento é gratuito e tem espaço para até 50 carros. Fica a cerca de 20 metros do restaurante.</p>
       </details>
@@ -472,7 +566,7 @@
   </div>
 </footer>
 
-<script src="https://api.mapbox.com/mapbox-gl-js/v3.36.0/mapbox-gl.js"></script>
+<!-- Mapbox GL JS e seu CSS são injetados por js/main.js só quando "Como chegar" se aproxima. -->
 <script src="js/main.js"></script>
 </body>
 </html>

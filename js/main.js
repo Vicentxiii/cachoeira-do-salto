@@ -77,6 +77,95 @@
   criarBrasas('embers', 26);
   criarBrasas('embers-footer', 16);
 
+  /* =========================================================
+     Vídeo de fundo da Hero
+     Regra de ouro: nada de vídeo no caminho crítico. O LCP é o
+     hero.webp (preload no <head>); o vídeo só recebe src depois
+     do load/idle. Desktop usa o corte horizontal; até 800px usa
+     o corte vertical. Reduced-motion e Save-Data/2G são ignorados.
+     ========================================================= */
+  (function () {
+    var hero = document.querySelector('.hero');
+    var video = document.getElementById('hero-video');
+    if (!hero || !video) return;
+
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var mobileQuery = window.matchMedia ? window.matchMedia('(max-width: 800px)') : null;
+    var conn = navigator.connection || navigator.mozConnection || null;
+    var economia = conn && (conn.saveData === true || /2g$/.test(conn.effectiveType || ''));
+    if (reduce || economia) return;
+
+    function srcAtual() {
+      return mobileQuery && mobileQuery.matches
+        ? 'images/otimizadas/hero-video-mobile.mp4'
+        : 'images/otimizadas/hero-video.mp4';
+    }
+
+    function reproduzir() {
+      var promessa = video.play();
+      if (promessa && promessa.catch) promessa.catch(function () { /* autoplay bloqueado: mantém o WebP */ });
+    }
+
+    function iniciar() {
+      if (video.dataset.carregado) return;
+      video.dataset.carregado = '1';
+      video.src = srcAtual();
+      reproduzir();
+    }
+
+    function agendar(callback) {
+      if (window.requestIdleCallback) window.requestIdleCallback(callback, { timeout: 3000 });
+      else window.setTimeout(callback, 1500);
+    }
+
+    var disparado = false;
+    function disparar() {
+      if (disparado) return;
+      disparado = true;
+      agendar(iniciar);
+    }
+    // Não depende só do load: Mapbox e Google Fonts podem demorar.
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () { window.setTimeout(disparar, 1200); }, { once: true });
+    } else {
+      window.setTimeout(disparar, 1200);
+    }
+    window.addEventListener('load', disparar, { once: true });
+
+    // Se a janela cruzar 800px, troca o corte sem recarregar a página.
+    if (mobileQuery) {
+      function trocarCorte() {
+        if (!video.dataset.carregado) return;
+        video.src = srcAtual();
+        video.load();
+        reproduzir();
+      }
+      if (mobileQuery.addEventListener) mobileQuery.addEventListener('change', trocarCorte);
+      else if (mobileQuery.addListener) mobileQuery.addListener(trocarCorte);
+    }
+
+    video.addEventListener('playing', function () {
+      video.parentElement.classList.add('is-playing');
+      hero.classList.add('has-video');
+    });
+    video.addEventListener('error', function () {
+      video.parentElement.classList.remove('is-playing');
+      hero.classList.remove('has-video');
+    });
+
+    // Não gasta CPU/bateria com o vídeo fora da tela ou com a aba em segundo plano.
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (entradas) {
+        if (entradas[0].isIntersecting && video.dataset.carregado) reproduzir();
+        else video.pause();
+      }, { threshold: 0.01 }).observe(hero);
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) video.pause();
+      else if (video.dataset.carregado) reproduzir();
+    });
+  })();
+
   // Calculadora de grupo: adultos + crianças de 5 a 12 anos (meio preço)
   var pessoas = 4, criancas = 0, dia = 'semana';
   var elPessoas = document.getElementById('pessoas');
@@ -191,6 +280,84 @@
         }
       });
     });
+  }
+
+  /* ---------- Carrossel de vídeos do cardápio ---------- */
+  var videoTrack = document.getElementById('video-track');
+  if (videoTrack) {
+    document.querySelectorAll('[data-video-scroll]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var card = videoTrack.querySelector('.video-card');
+        var passo = card ? card.getBoundingClientRect().width + 18 : 310;
+        var dir = parseInt(btn.getAttribute('data-video-scroll'), 10);
+        if (videoTrack.scrollBy) videoTrack.scrollBy({ left: dir * passo, behavior: 'smooth' });
+        else videoTrack.scrollLeft += dir * passo;
+      });
+    });
+
+    var clips = Array.prototype.slice.call(videoTrack.querySelectorAll('video[data-src]'));
+    var reduzido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var connVideo = navigator.connection || navigator.mozConnection || null;
+    var economiaVideo = connVideo && (connVideo.saveData === true || /2g$/.test(connVideo.effectiveType || ''));
+
+    function ehDesktop() {
+      return window.matchMedia && window.matchMedia('(min-width: 1024px)').matches;
+    }
+    function tocar(v) {
+      if (!v.getAttribute('src') || document.hidden) return;
+      var p = v.play();
+      if (p && p.catch) p.catch(function () { /* autoplay bloqueado: mantém o poster */ });
+    }
+    function pararTodos() {
+      clips.forEach(function (v) { v.pause(); });
+    }
+
+    // Nada de download no caminho crítico: só o card visível recebe o src.
+    if (!reduzido && !economiaVideo && window.IntersectionObserver) {
+      var obs = new IntersectionObserver(function (entradas) {
+        entradas.forEach(function (entrada) {
+          var v = entrada.target;
+          if (entrada.isIntersecting) {
+            if (!v.getAttribute('src')) v.src = v.getAttribute('data-src');
+            // No desktop só o primeiro toca; os demais entram no hover.
+            var outroTocando = clips.some(function (o) { return o !== v && !o.paused; });
+            if (!ehDesktop() || (v === clips[0] && !outroTocando)) tocar(v);
+          } else {
+            v.pause();
+          }
+        });
+      }, { threshold: 0.5 });
+      clips.forEach(function (v) { obs.observe(v); });
+
+      // Evita cinco decodificadores H.264 ligados ao mesmo tempo no desktop.
+      clips.forEach(function (v) {
+        var card = v.parentNode;
+        function ativar() {
+          if (!ehDesktop()) return;
+          pararTodos();
+          tocar(v);
+        }
+        function desativar() {
+          v.pause();
+          if (clips[0]) tocar(clips[0]);
+        }
+        card.addEventListener('mouseenter', ativar);
+        card.addEventListener('focusin', ativar);
+        card.addEventListener('mouseleave', desativar);
+        card.addEventListener('focusout', desativar);
+      });
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+          pararTodos();
+        } else {
+          clips.forEach(function (v) {
+            var r = v.getBoundingClientRect();
+            if (r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth && (!ehDesktop() || v === clips[0])) tocar(v);
+          });
+        }
+      });
+    }
   }
 
   /* ---------- WhatsApp: uma única constante ---------- */
@@ -462,6 +629,25 @@
     }
   }
 
+  /* ---------- Vídeo completo: play sob demanda ---------- */
+  var conhecaVideo = document.getElementById('conheca-video');
+  var conhecaPlay = document.getElementById('conheca-play');
+  var conhecaPlayer = document.getElementById('conheca-player');
+  if (conhecaVideo && conhecaPlay) {
+    conhecaPlay.addEventListener('click', function () {
+      if (!conhecaVideo.getAttribute('src')) conhecaVideo.src = conhecaVideo.getAttribute('data-src');
+      conhecaVideo.controls = true;
+      var promessa = conhecaVideo.play();
+      if (promessa && promessa.catch) promessa.catch(function () {});
+    });
+    conhecaVideo.addEventListener('playing', function () {
+      if (conhecaPlayer) conhecaPlayer.classList.add('is-playing');
+    });
+    conhecaVideo.addEventListener('error', function () {
+      if (conhecaPlayer) conhecaPlayer.classList.remove('is-playing');
+    });
+  }
+
   /* ---------- Mapa 3D (Mapbox GL JS) ---------- */
   var MAPBOX_TOKEN = 'pk.eyJ1IjoiYWdlbmNpYXYxM3ZpdmUiLCJhIjoiY213eTVsdnMyMDh2MDMwb2NvOWMyZWwwOCJ9.irbgB7wQ1wuJftihcpiUvw';
   var COORDS_EXATAS = [-46.2699398, -22.848289]; // [longitude, latitude]
@@ -549,5 +735,40 @@
     });
   }
 
-  buscarCentro(iniciarMapa3D);
+  // Mapbox só é baixado quando o mapa está prestes a entrar na tela.
+  var mapaCarregado = false;
+  function carregarMapa() {
+    if (mapaCarregado || !document.getElementById('mapa-3d')) return;
+    mapaCarregado = true;
+
+    if (!document.querySelector('link[data-mapbox]')) {
+      var css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = 'https://api.mapbox.com/mapbox-gl-js/v3.36.0/mapbox-gl.css';
+      css.setAttribute('data-mapbox', '');
+      document.head.appendChild(css);
+    }
+
+    function configurar() { buscarCentro(iniciarMapa3D); }
+    if (window.mapboxgl) { configurar(); return; }
+
+    var script = document.createElement('script');
+    script.src = 'https://api.mapbox.com/mapbox-gl-js/v3.36.0/mapbox-gl.js';
+    script.async = true;
+    script.onload = configurar;
+    document.head.appendChild(script);
+  }
+
+  var secaoMapa = document.getElementById('chegar');
+  if (secaoMapa && window.IntersectionObserver) {
+    var obsMapa = new IntersectionObserver(function (entradas) {
+      if (entradas[0].isIntersecting) {
+        carregarMapa();
+        obsMapa.disconnect();
+      }
+    }, { rootMargin: '400px 0px' });
+    obsMapa.observe(secaoMapa);
+  } else if (secaoMapa) {
+    window.addEventListener('load', carregarMapa, { once: true });
+  }
 })();
