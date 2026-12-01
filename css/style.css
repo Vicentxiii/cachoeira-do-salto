@@ -199,10 +199,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .dish:nth-child(1) .dish-img { background-image: linear-gradient(0deg, rgba(20,17,13,.55), rgba(20,17,13,0) 60%), url('../images/otimizadas/feijoada.webp'), linear-gradient(135deg, #3a1d0e, #6a2f12 55%, #2f4a3a); }
 .dish:nth-child(2) .dish-img { background-image: linear-gradient(0deg, rgba(20,17,13,.55), rgba(20,17,13,0) 60%), url('../images/otimizadas/galinha-caipira.webp'), linear-gradient(135deg, #3a1d0e, #6a2f12 55%, #2f4a3a); }
 .dish:nth-child(3) .dish-img { background-image: linear-gradient(0deg, rgba(20,17,13,.55), rgba(20,17,13,0) 60%), url('../images/otimizadas/salada-armazem.webp'), linear-gradient(135deg, #3a1d0e, #6a2f12 55%, #2f4a3a); }
-.dish:nth-child(4) .dish-img { background-image: linear-gradient(0deg, rgba(20,17,13,.55), rgba(20,17,13,0) 60%), url('../images/otimizadas/espetinhos.webp'), linear-gradient(135deg, #3a1d0e, #6a2f12 55%, #2f4a3a); }
-.dish:nth-child(5) .dish-img { background-image: linear-gradient(0deg, rgba(20,17,13,.55), rgba(20,17,13,0) 60%), url('../images/otimizadas/sobremesa.webp'), linear-gradient(135deg, #3a1d0e, #6a2f12 55%, #2f4a3a); }
-.dish:nth-child(6) .dish-img { background-image: linear-gradient(0deg, rgba(20,17,13,.55), rgba(20,17,13,0) 60%), url('../images/otimizadas/cerveja.webp'), linear-gradient(135deg, #3a1d0e, #6a2f12 55%, #2f4a3a); }
-.dish:nth-child(7) .dish-img { background-image: linear-gradient(0deg, rgba(20,17,13,.65), rgba(20,17,13,.1) 70%), url('../images/Leitao assado.png'), linear-gradient(135deg, #3a1d0e, #6a2f12 55%, #2f4a3a); }
+.dish:nth-child(4) .dish-img { background-image: linear-gradient(0deg, rgba(20,17,13,.55), rgba(20,17,13,0) 60%), url('../images/otimizadas/sobremesa.webp'), linear-gradient(135deg, #3a1d0e, #6a2f12 55%, #2f4a3a); }
+.dish:nth-child(5) .dish-img { background-image: linear-gradient(0deg, rgba(20,17,13,.55), rgba(20,17,13,0) 60%), url('../images/otimizadas/cerveja.webp'), linear-gradient(135deg, #3a1d0e, #6a2f12 55%, #2f4a3a); }
+.dish:nth-child(6) .dish-img { background-image: linear-gradient(0deg, rgba(20,17,13,.65), rgba(20,17,13,.1) 70%), url('../images/Leitao assado.png'), linear-gradient(135deg, #3a1d0e, #6a2f12 55%, #2f4a3a); }
 .dish-domingo { border-color: rgba(226,102,42,.55); }
 .dish-domingo-badge { position: absolute; top: 16px; right: 16px; padding: 6px 12px; border-radius: 999px; background: var(--ember); color: #1a0f08; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
 .dish-n { font-size: 54px; line-height: 1; font-weight: 400; color: rgba(244,235,221,.7); }
