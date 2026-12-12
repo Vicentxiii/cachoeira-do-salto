@@ -1,0 +1,19 @@
+{
+  "name": "cachoeira-do-salto",
+  "version": "1.0.0",
+  "description": "Restaurante e Empório Cachoeira do Salto - Comida mineira em Extrema, MG",
+  "type": "module",
+  "scripts": {
+    "build": "echo 'No build step required for static site'",
+    "dev": "echo 'Development: open index.html in browser'"
+  },
+  "keywords": [
+    "restaurant",
+    "analytics"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@vercel/analytics": "^1.4.1"
+  }
+}
